@@ -35,3 +35,6 @@ out/
 
 ### VS Code ###
 .vscode/
+
+### properties
+git rm --cached src/main/resources/application.properties
