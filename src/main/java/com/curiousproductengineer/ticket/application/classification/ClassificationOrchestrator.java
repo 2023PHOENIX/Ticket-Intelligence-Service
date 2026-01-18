@@ -6,13 +6,20 @@ import org.springframework.stereotype.Service;
 @Service
 public class ClassificationOrchestrator {
 
-    private TicketClassifier fallBackClassifier;
+    private final TicketClassifier fallBackClassifier;
+    private final TicketClassifier aiTicketClassifier;
 
-    public ClassificationOrchestrator(RuleBasedTicketClassifier classifier) {
+    public ClassificationOrchestrator(RuleBasedTicketClassifier classifier, AiTicketClassifier aiClassifier) {
         this.fallBackClassifier = classifier;
+        this.aiTicketClassifier = aiClassifier;
     }
 
-    public ClassificationResult classify(Ticket ticket){
-        return fallBackClassifier.classify(ticket);
+    public ClassificationResult classify(Ticket ticket) {
+        try {
+
+            return aiTicketClassifier.classify(ticket);
+        } catch (Exception e) {
+            return fallBackClassifier.classify(ticket);
+        }
     }
 }

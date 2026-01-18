@@ -25,6 +25,7 @@ import java.util.UUID;
 @AllArgsConstructor(access = AccessLevel.PRIVATE)
 @Data
 @Getter
+@Builder
 public class Ticket {
     @Id
     @GeneratedValue
@@ -78,13 +79,14 @@ public class Ticket {
     public Timestamp getUpdatedAt() {
         return updatedAt;
     }
-
     @UpdateTimestamp
     private Timestamp updatedAt;
 
     private Ticket(String title, String description) {
         this.title = title;
         this.description = description;
+        this.priority = Priority.LOW;
+        this.status = Status.OPEN;
     }
 
     public static Ticket createNew(String title, String description) {

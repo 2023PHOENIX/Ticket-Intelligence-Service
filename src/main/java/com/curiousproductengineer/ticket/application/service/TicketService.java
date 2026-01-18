@@ -2,6 +2,8 @@ package com.curiousproductengineer.ticket.application.service;
 
 import com.curiousproductengineer.ticket.api.request.CreationalTicketRequest;
 import com.curiousproductengineer.ticket.api.response.TicketResponse;
+import com.curiousproductengineer.ticket.application.classification.ClassificationOrchestrator;
+import com.curiousproductengineer.ticket.application.classification.ClassificationResult;
 import com.curiousproductengineer.ticket.application.mapper.TicketMapper;
 import com.curiousproductengineer.ticket.domain.model.Ticket;
 import com.curiousproductengineer.ticket.domain.repository.TicketRepository;
@@ -12,20 +14,17 @@ import org.springframework.transaction.annotation.Transactional;
 import java.util.UUID;
 
 @Service
+@RequiredArgsConstructor
 public class TicketService {
 
     private final TicketRepository ticketRepository;
+    private final ClassificationOrchestrator classificationOrchestrator;
 
-    public TicketService(TicketRepository ticketRepository) {
-        this.ticketRepository = ticketRepository;
-    }
     @Transactional
-    public TicketResponse create(CreationalTicketRequest creationalTicketRequest) {
-
+    public ClassificationResult create(CreationalTicketRequest creationalTicketRequest) {
         Ticket ticket = Ticket.createNew(creationalTicketRequest.title(), creationalTicketRequest.description());
         Ticket persistedTicket = ticketRepository.save(ticket);
-
-        return TicketMapper.toTicketResponse(persistedTicket);
+        return classificationOrchestrator.classify(persistedTicket);
     }
 
     @Transactional(readOnly = true)

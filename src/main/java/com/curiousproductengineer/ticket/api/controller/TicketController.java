@@ -2,6 +2,7 @@ package com.curiousproductengineer.ticket.api.controller;
 
 import com.curiousproductengineer.ticket.api.request.CreationalTicketRequest;
 import com.curiousproductengineer.ticket.api.response.TicketResponse;
+import com.curiousproductengineer.ticket.application.classification.ClassificationResult;
 import com.curiousproductengineer.ticket.application.service.TicketService;
 import jakarta.validation.Valid;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -24,7 +25,7 @@ public class TicketController {
     }
 
     @PostMapping
-    public TicketResponse createTicket(@RequestBody @Valid CreationalTicketRequest ticket) {
+    public ClassificationResult createTicket(@RequestBody @Valid CreationalTicketRequest ticket) {
         return ticketService.create(ticket);
     }
 

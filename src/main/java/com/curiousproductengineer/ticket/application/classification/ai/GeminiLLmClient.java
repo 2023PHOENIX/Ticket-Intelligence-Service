@@ -9,24 +9,31 @@ import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
 
 @Service
+@Slf4j
 public class GeminiLLmClient implements LlmClient {
-    private final Client client = new GeminiConfig().getClient();
-    Logger logger = LoggerFactory.getLogger(GeminiLLmClient.class);
+
+    private final Client client;
+
+    public GeminiLLmClient(Client client){
+        this.client = client;
+    }
 
     @Override
     public String generate(String prompt) {
-        logger.info("Generating Gemini LLM Client");
+        log.atInfo().log("Invoking the Gemini LLM model");
         try {
             GenerateContentResponse response = client.models.generateContent(
                     "gemini-2.5-flash",
                     prompt,
                     null
             );
-            logger.info("Gemini-1.5-flash response: {}", response);
+            if (response == null || response.text() == null) {
+                throw new IllegalStateException("Empty Gemini response");
+            }
             return response.text();
         } catch (Exception e) {
-            logger.error("Failed to generate Gemini-2.0-flash.", e);
-            return "Unable to analyze ticket at the time.";
+            log.atError().log("Failed to generate Gemini-2.0-flash. {}", e.getMessage());
+            throw new RuntimeException("LLM invocation failed",e);
         }
     }
 }
