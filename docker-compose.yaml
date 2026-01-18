@@ -1,0 +1,55 @@
+version: "3.8"
+
+services:
+
+  postgres:
+    image: postgres:alpine
+    container_name: ticket-postgres
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: ticketdb
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ./init-dbs:/docker-entrypoint-initdb.d
+      - ./pg-logs:/var/log/postgresql
+    command: >
+      bash -c "
+      mkdir -p /var/log/postgresql &&
+      echo 'logging_collector=on' >> /var/lib/postgresql/data/postgresql.conf &&
+      echo 'log_directory=/var/log/postgresql' >> /var/lib/postgresql/data/postgresql.conf &&
+      echo 'log_filename=postgresql.log' >> /var/lib/postgresql/data/postgresql.conf &&
+      echo 'log_statement=all' >> /var/lib/postgresql/data/postgresql.conf &&
+      docker-entrypoint.sh postgres
+      "
+
+  kafka:
+    image: confluentinc/cp-kafka:latest
+    container_name: ticket-kafka
+    ports:
+      - "9092:9092"
+    environment:
+      KAFKA_KRAFT_MODE: "true"
+      KAFKA_PROCESS_ROLES: controller,broker
+      KAFKA_NODE_ID: 1
+      KAFKA_CONTROLLER_QUORUM_VOTERS: "1@ticket-kafka:9093"
+      CLUSTER_ID: "ticket-cluster-01"
+
+      KAFKA_LISTENERS: PLAINTEXT_HOST://0.0.0.0:9092,CONTROLLER://ticket-kafka:9093
+      KAFKA_ADVERTISED_LISTENERS: PLAINTEXT_HOST://localhost:9092
+
+      KAFKA_LISTENER_SECURITY_PROTOCOL_MAP: PLAINTEXT_HOST:PLAINTEXT,CONTROLLER:PLAINTEXT
+      KAFKA_CONTROLLER_LISTENER_NAMES: CONTROLLER
+      KAFKA_INTER_BROKER_LISTENER_NAME: PLAINTEXT_HOST
+
+      KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR: 1
+      KAFKA_AUTO_CREATE_TOPICS_ENABLE: "true"
+
+    volumes:
+      - kafka-data:/var/lib/kafka/data
+
+volumes:
+  pgdata:
+  kafka-data:
